@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đồng Hồ Đếm Ngược</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .timer-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 50px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .timer-display {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .time {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #1e3c72;
+            letter-spacing: 0.1em;
+            font-family: 'Courier New', monospace;
+        }
+
+        .time.warning {
+            color: #f59e0b;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .label {
+            font-size: 1.2rem;
+            color: #666;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        button {
+            padding: 15px 40px;
+            margin: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            max-width: 400px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #1e3c72;
+        }
+
+        .modal-content p {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .close-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .timer-container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .time {
+                font-size: 3.5rem;
+            }
+
+            button {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .time {
+                font-size: 2.5rem;
+            }
+
+            button {
+                display: block;
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="timer-container">
+        <h1>⏰ Đồng Hồ Đếm Ngược</h1>
+        
+        <div class="timer-display">
+            <div class="time" id="timerDisplay">10:00</div>
+            <div class="label">Phút : Giây</div>
+        </div>
+
+        <div>
+            <button class="start-btn" id="startBtn">▶️ Bắt Đầu</button>
+            <button class="reset-btn" id="resetBtn">🔄 Đặt Lại</button>
+        </div>
+    </div>
+
+    <!-- Modal thông báo -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <h2>⏰</h2>
+            <p>Hết giờ!</p>
+            <button class="close-btn" id="closeBtn">Đóng</button>
+        </div>
+    </div>
+
+    <script>
+        let totalSeconds = 600; // 10 phút = 600 giây
+        let remainingSeconds = totalSeconds;
+        let timerInterval = null;
+        let isRunning = false;
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const modal = document.getElementById('modal');
+        const closeBtn = document.getElementById('closeBtn');
+
+        // Hàm format thời gian MM:SS
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Hàm cập nhật hiển thị
+        function updateDisplay() {
+            timerDisplay.textContent = formatTime(remainingSeconds);
+            
+            // Thêm hiệu ứng cảnh báo khi còn dưới 1 phút
+            if (remainingSeconds <= 60 && remainingSeconds > 0) {
+                timerDisplay.classList.add('warning');
+            } else {
+                timerDisplay.classList.remove('warning');
+            }
+        }
+
+        // Hàm đếm ngược
+        function countdown() {
+            if (remainingSeconds > 0) {
+                remainingSeconds--;
+                updateDisplay();
+            } else {
+                stopTimer();
+                showModal();
+            }
+        }
+
+        // Hàm bắt đầu timer
+        function startTimer() {
+            if (!isRunning && remainingSeconds > 0) {
+                isRunning = true;
+                startBtn.textContent = '⏸️ Tạm Dừng';
+                
+                // Sử dụng setInterval để cập nhật mỗi giây
+                timerInterval = setInterval(countdown, 1000);
+            } else if (isRunning) {
+                // Tạm dừng
+                pauseTimer();
+            }
+        }
+
+        // Hàm tạm dừng timer
+        function pauseTimer() {
+            isRunning = false;
+            startBtn.textContent = '▶️ Tiếp Tục';
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+        // Hàm dừng timer (khi hết giờ)
+        function stopTimer() {
+            isRunning = false;
+            startBtn.textContent = '▶️ Bắt Đầu';
+            startBtn.disabled = true;
+            
+            // Xóa interval để tránh memory leak
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // Hàm reset timer
+        function resetTimer() {
+            // Dừng timer nếu đang chạy
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            isRunning = false;
+            remainingSeconds = totalSeconds;
+            startBtn.textContent = '▶️ Bắt Đầu';
+            startBtn.disabled = false;
+            updateDisplay();
+        }
+
+        // Hàm hiển thị modal
+        function showModal() {
+            modal.classList.add('show');
+        }
+
+        // Hàm đóng modal
+        function closeModal() {
+            modal.classList.remove('show');
+            resetTimer();
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', startTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        closeBtn.addEventListener('click', closeModal);
+
+        // Đóng modal khi click bên ngoài
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Khởi tạo hiển thị
+        updateDisplay();
+
+        // Cleanup khi trang bị đóng - quan trọng để tránh memory leak
+        window.addEventListener('beforeunload', () => {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+        });
+    </script>
+</body>
+</html>

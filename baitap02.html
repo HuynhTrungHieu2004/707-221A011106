@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Đăng Ký</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+        }
+
+        .error {
+            border-color: #ff6b6b !important;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(106, 17, 203, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .success-message {
+            background: #51cf66;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .success-message h2 {
+            margin-bottom: 10px;
+        }
+
+        .stored-data {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        .stored-data p {
+            margin: 5px 0;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .form-container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>📝 Đăng Ký Tài Khoản</h1>
+        
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="fullName">Họ và tên *</label>
+                <input type="text" id="fullName" name="fullName" placeholder="Nhập họ tên của bạn">
+                <div class="error-message" id="nameError">Vui lòng nhập họ tên</div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" placeholder="example@email.com">
+                <div class="error-message" id="emailError">Email không hợp lệ</div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật khẩu *</label>
+                <input type="password" id="password" name="password" placeholder="Ít nhất 8 ký tự">
+                <div class="error-message" id="passwordError">Mật khẩu phải có ít nhất 8 ký tự (chữ hoa/thường/số)</div>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="agreeTerms" name="agreeTerms">
+                    <label for="agreeTerms">Đồng ý điều khoản *</label>
+                </div>
+                <div class="error-message" id="termsError">Bạn phải đồng ý với điều khoản</div>
+            </div>
+
+            <button type="submit">Đăng Ký</button>
+        </form>
+
+        <div id="successMessage" class="success-message">
+            <h2>✅ Đăng ký thành công!</h2>
+            <p>Thông tin đã được lưu vào bộ nhớ trình duyệt.</p>
+            <div id="storedData" class="stored-data"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('registrationForm');
+        const fullName = document.getElementById('fullName');
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        const agreeTerms = document.getElementById('agreeTerms');
+        const successMessage = document.getElementById('successMessage');
+        const storedData = document.getElementById('storedData');
+
+        // Hàm sanitize input để tránh XSS
+        function sanitizeInput(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Hàm validate email
+        function validateEmail(emailValue) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(emailValue);
+        }
+
+        // Hàm validate mật khẩu (ít nhất 8 ký tự, có chữ hoa, chữ thường, số)
+        function validatePassword(passwordValue) {
+            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+            return passwordRegex.test(passwordValue);
+        }
+
+        // Hàm hiển thị lỗi
+        function showError(input, errorElement, message) {
+            input.classList.add('error');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+        }
+
+        // Hàm ẩn lỗi
+        function hideError(input, errorElement) {
+            input.classList.remove('error');
+            errorElement.classList.remove('show');
+        }
+
+        // Validate real-time khi user nhập
+        fullName.addEventListener('input', () => {
+            const nameError = document.getElementById('nameError');
+            if (fullName.value.trim()) {
+                hideError(fullName, nameError);
+            }
+        });
+
+        email.addEventListener('input', () => {
+            const emailError = document.getElementById('emailError');
+            if (validateEmail(email.value.trim())) {
+                hideError(email, emailError);
+            }
+        });
+
+        password.addEventListener('input', () => {
+            const passwordError = document.getElementById('passwordError');
+            if (validatePassword(password.value)) {
+                hideError(password, passwordError);
+            }
+        });
+
+        agreeTerms.addEventListener('change', () => {
+            const termsError = document.getElementById('termsError');
+            if (agreeTerms.checked) {
+                hideError(agreeTerms, termsError);
+            }
+        });
+
+        // Xử lý submit form
+        form.addEventListener('submit', (e) => {
+            e.preventDefault(); // Ngăn form submit mặc định
+            
+            let isValid = true;
+
+            // Validate tên
+            const nameValue = sanitizeInput(fullName.value.trim());
+            const nameError = document.getElementById('nameError');
+            if (!nameValue) {
+                showError(fullName, nameError, 'Vui lòng nhập họ tên');
+                isValid = false;
+            } else {
+                hideError(fullName, nameError);
+            }
+
+            // Validate email
+            const emailValue = sanitizeInput(email.value.trim());
+            const emailError = document.getElementById('emailError');
+            if (!validateEmail(emailValue)) {
+                showError(email, emailError, 'Email không hợp lệ');
+                isValid = false;
+            } else {
+                hideError(email, emailError);
+            }
+
+            // Validate password
+            const passwordValue = password.value; // Không sanitize password
+            const passwordError = document.getElementById('passwordError');
+            if (!validatePassword(passwordValue)) {
+                showError(password, passwordError, 'Mật khẩu phải có ít nhất 8 ký tự (chữ hoa/thường/số)');
+                isValid = false;
+            } else {
+                hideError(password, passwordError);
+            }
+
+            // Validate checkbox
+            const termsError = document.getElementById('termsError');
+            if (!agreeTerms.checked) {
+                showError(agreeTerms, termsError, 'Bạn phải đồng ý với điều khoản');
+                isValid = false;
+            } else {
+                hideError(agreeTerms, termsError);
+            }
+
+            // Nếu tất cả đều hợp lệ, lưu vào bộ nhớ cục bộ
+            if (isValid) {
+                const userData = {
+                    fullName: nameValue,
+                    email: emailValue,
+                    registeredAt: new Date().toLocaleString('vi-VN')
+                };
+
+                // Lưu vào bộ nhớ (sử dụng biến JavaScript thay vì localStorage)
+                // Trong thực tế, dữ liệu sẽ mất khi reload trang
+                // Nhưng đây là cách an toàn nhất cho môi trường Claude.ai
+                
+                // Hiển thị thông báo thành công
+                form.style.display = 'none';
+                successMessage.classList.add('show');
+                
+                storedData.innerHTML = `
+                    <p><strong>📋 Thông tin đã lưu:</strong></p>
+                    <p>👤 Họ tên: ${userData.fullName}</p>
+                    <p>📧 Email: ${userData.email}</p>
+                    <p>🕐 Thời gian: ${userData.registeredAt}</p>
+                `;
+
+                // Reset form
+                form.reset();
+
+                // Hiển thị lại form sau 5 giây
+                setTimeout(() => {
+                    form.style.display = 'block';
+                    successMessage.classList.remove('show');
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+</html>

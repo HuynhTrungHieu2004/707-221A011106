@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh Sách Sản Phẩm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
+        }
+
+        .error-message {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.1);
+        }
+
+        .product-image-placeholder {
+            font-size: 4rem;
+            color: #667eea;
+        }
+
+        .product-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .product-description {
+            color: #666;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛍️ Danh Sách Sản Phẩm</h1>
+        
+        <div class="search-box">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="🔍 Tìm kiếm sản phẩm theo tên..."
+            >
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+        
+        <div id="productsGrid" class="products-grid"></div>
+    </div>
+
+    <script>
+        // Dữ liệu sản phẩm mẫu
+        const products = [
+            { id: 1, name: "Áo Thun Nam Basic", price: "199.000đ", icon: "👕", description: "Áo thun cotton 100% thoáng mát" },
+            { id: 2, name: "Quần Jean Slim Fit", price: "459.000đ", icon: "👖", description: "Quần jean co giãn, form đẹp" },
+            { id: 3, name: "Giày Sneaker Thể Thao", price: "799.000đ", icon: "👟", description: "Giày thể thao êm ái, thời trang" },
+            { id: 4, name: "Balo Laptop 15 inch", price: "350.000đ", icon: "🎒", description: "Balo chống nước, nhiều ngăn" },
+            { id: 5, name: "Đồng Hồ Thông Minh", price: "1.290.000đ", icon: "⌚", description: "Smartwatch theo dõi sức khỏe" }
+        ];
+
+        const searchInput = document.getElementById('searchInput');
+        const productsGrid = document.getElementById('productsGrid');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Hàm sanitize input để tránh XSS
+        function sanitizeInput(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Hàm hiển thị sản phẩm
+        function displayProducts(productsToShow) {
+            if (productsToShow.length === 0) {
+                errorMessage.textContent = '❌ Không tìm thấy sản phẩm nào!';
+                errorMessage.style.display = 'block';
+                productsGrid.innerHTML = '';
+                return;
+            }
+
+            errorMessage.style.display = 'none';
+            
+            productsGrid.innerHTML = productsToShow.map(product => `
+                <div class="product-card">
+                    <div class="product-image">${product.icon}</div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">${product.price}</div>
+                    <div class="product-description">${product.description}</div>
+                </div>
+            `).join('');
+        }
+
+        // Hàm tìm kiếm với debounce để tối ưu performance
+        let searchTimeout;
+        function handleSearch() {
+            clearTimeout(searchTimeout);
+            
+            searchTimeout = setTimeout(() => {
+                // Sanitize input trước khi sử dụng
+                const searchTerm = sanitizeInput(searchInput.value.trim().toLowerCase());
+                
+                // Lọc sản phẩm theo tên
+                const filteredProducts = products.filter(product => 
+                    product.name.toLowerCase().includes(searchTerm)
+                );
+                
+                displayProducts(filteredProducts);
+            }, 300); // Đợi 300ms sau khi user ngừng gõ
+        }
+
+        // Event listener cho ô tìm kiếm
+        searchInput.addEventListener('input', handleSearch);
+
+        // Hiển thị tất cả sản phẩm ban đầu
+        displayProducts(products);
+    </script>
+</body>
+</html>
